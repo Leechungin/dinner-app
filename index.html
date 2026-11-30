@@ -1,0 +1,2421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="저녁 뭐 먹지?" />
+  <meta name="theme-color" content="#fff8f3" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ff5a36'/><text x='50' y='67' font-size='54' text-anchor='middle'>🍽️</text></svg>" />
+  <title>저녁 뭐 먹지? · 커플 룰렛 & 기록</title>
+  <style>
+    :root {
+      --bg: #fff8f3;
+      --surface: #ffffff;
+      --surface-soft: #fff1e6;
+      --surface-muted: #f5ece4;
+      --text: #1f1916;
+      --text-sub: #6b5e56;
+      --text-muted: #9a8b82;
+      --accent: #ff5a36;
+      --accent-dark: #e04320;
+      --accent-soft: #ffe4dc;
+      --secondary: #ff9f1c;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --warn-bg: #fef9c3;
+      --warn-border: #fde047;
+      --warn-text: #854d0e;
+      --border: #efe2d7;
+      --shadow-sm: 0 4px 14px rgba(31, 25, 22, 0.05);
+      --shadow-md: 0 12px 28px rgba(31, 25, 22, 0.09);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --nav-height: 70px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", Pretendard, sans-serif;
+      min-height: 100%;
+    }
+
+    body {
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 18px);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top)) 16px 24px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .title-wrap {
+      min-width: 0;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .title-wrap p {
+      margin: 3px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      transition: transform 0.12s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pill-btn .badge {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    /* Sync status bar */
+    .sync-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      font-size: 0.76rem;
+    }
+
+    .sync-bar.local-only {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .sync-bar.connected {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #166534;
+    }
+
+    .sync-status-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      min-width: 0;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .sync-bar.connected .sync-dot {
+      background: var(--success);
+    }
+
+    .sync-bar.local-only .sync-dot {
+      background: #ca8a04;
+    }
+
+    .sync-link-btn {
+      font-weight: 800;
+      text-decoration: underline;
+      flex-shrink: 0;
+      font-size: 0.76rem;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Filter Chips */
+    .filter-bar {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      transition: all 0.15s ease;
+    }
+
+    .chip.active {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Excluded Banner */
+    .excluded-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-soft);
+      border: 1px solid #ffd6be;
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .excluded-banner.show {
+      display: flex;
+    }
+
+    .excluded-banner strong {
+      color: var(--accent-dark);
+    }
+
+    .excluded-banner button {
+      color: var(--accent-dark);
+      font-weight: 700;
+      text-decoration: underline;
+      flex-shrink: 0;
+      font-size: 0.78rem;
+    }
+
+    /* Roulette Card */
+    .roulette-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px 20px;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+
+    .wheel-stage {
+      position: relative;
+      width: min(296px, 76vw);
+      height: min(296px, 76vw);
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      width: 0;
+      height: 0;
+      border-left: 13px solid transparent;
+      border-right: 13px solid transparent;
+      border-top: 24px solid var(--accent);
+      filter: drop-shadow(0 3px 5px rgba(224, 67, 32, 0.35));
+    }
+
+    canvas#wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 8px 24px rgba(31, 25, 22, 0.12), inset 0 0 0 5px #ffffff;
+    }
+
+    .center-spin-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 4px 14px rgba(31, 25, 22, 0.18);
+      border: 3px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease;
+    }
+
+    .center-spin-btn:active:not(:disabled) {
+      transform: translate(-50%, -50%) scale(0.93);
+    }
+
+    .center-spin-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .pool-info {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .primary-actions {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-spin {
+      background: linear-gradient(135deg, var(--accent), #ff7849);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.98rem;
+      padding: 14px 14px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 6px 16px rgba(255, 90, 54, 0.3);
+      transition: transform 0.12s ease;
+    }
+
+    .btn-quick {
+      background: var(--surface-soft);
+      color: var(--accent-dark);
+      border: 1px solid #ffd4be;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 14px 12px;
+      border-radius: var(--radius-md);
+      transition: transform 0.12s ease;
+    }
+
+    .btn-spin:active:not(:disabled),
+    .btn-quick:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-spin:disabled,
+    .btn-quick:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Result Card */
+    .result-card {
+      display: none;
+      margin-top: 14px;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+
+    .result-card.show {
+      display: block;
+      animation: popIn 0.22s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .result-label {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .result-dish {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin: 4px 0;
+    }
+
+    .result-tags {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      margin-bottom: 14px;
+    }
+
+    .result-actions {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-confirm {
+      background: var(--success);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 12px 8px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+    }
+
+    .btn-reroll {
+      background: var(--surface-muted);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 12px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-exclude-today {
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 12px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .confirmed-toast {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--success-soft);
+      color: #15803d;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .confirmed-toast.show {
+      display: block;
+    }
+
+    /* Calendar Tab */
+    .card-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .cal-month-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .cal-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .cal-weekdays span:first-child { color: #e11d48; }
+    .cal-weekdays span:last-child { color: #2563eb; }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .cal-day {
+      min-height: 56px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid transparent;
+      padding: 5px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      transition: all 0.12s ease;
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      cursor: default;
+    }
+
+    .cal-day.today {
+      border-color: var(--accent);
+      font-weight: 800;
+    }
+
+    .cal-day.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .cal-day.has-meal {
+      background: #fff4ec;
+    }
+
+    .cal-day-num {
+      line-height: 1.2;
+    }
+
+    .cal-meal-preview {
+      width: 100%;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .selected-day-card {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .selected-day-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .selected-day-date {
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .meal-entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .meal-entry-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .meal-entry-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .meal-entry-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--surface-muted);
+      color: var(--text-sub);
+    }
+
+    .mini-btn.del {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .manual-log-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-input, .code-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .code-textarea {
+      min-height: 112px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+
+    .text-input:focus, .code-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .btn-primary-sm {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .btn-secondary-sm {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.84rem;
+      flex-shrink: 0;
+    }
+
+    /* Ranking Tab */
+    .rank-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-muted);
+      padding: 3px;
+      border-radius: 12px;
+    }
+
+    .seg-btn {
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .rank-summary {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rank-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .rank-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .rank-medal {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.85rem;
+      background: var(--surface-muted);
+      color: var(--text-sub);
+      flex-shrink: 0;
+    }
+
+    .rank-medal.r1 { background: #fef08a; color: #854d0e; }
+    .rank-medal.r2 { background: #e2e8f0; color: #334155; }
+    .rank-medal.r3 { background: #fed7aa; color: #9a3412; }
+
+    .rank-name {
+      font-weight: 800;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rank-count {
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--accent-dark);
+      flex-shrink: 0;
+    }
+
+    .rank-bar-bg {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      overflow: hidden;
+    }
+
+    .rank-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--secondary));
+      transition: width 0.3s ease;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 34px 18px;
+      color: var(--text-sub);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .bottom-nav-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      height: var(--nav-height);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      transition: color 0.15s ease;
+    }
+
+    .nav-btn span.nav-icon {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--accent-dark);
+    }
+
+    /* Modal / Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(22, 17, 14, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.18);
+      animation: sheetUp 0.22s ease;
+      overflow-y: auto;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .sheet-head h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .close-x {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface-muted);
+      font-weight: 800;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .add-menu-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .add-menu-top {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tag-select-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag-pick {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+    }
+
+    .tag-pick.picked {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .menu-manage-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 2px;
+    }
+
+    .menu-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .menu-row.disabled {
+      opacity: 0.55;
+    }
+
+    .menu-row-main {
+      min-width: 0;
+    }
+
+    .menu-row-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .menu-row-sub {
+      font-size: 0.74rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .menu-row-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .toggle-pill {
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--success-soft);
+      color: #15803d;
+    }
+
+    .toggle-pill.off {
+      background: var(--surface-muted);
+      color: var(--text-muted);
+    }
+
+    .sheet-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sheet-help {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      line-height: 1.5;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .sheet-row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .room-code-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .feedback-msg {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .feedback-msg.show {
+      display: block;
+    }
+
+    .feedback-msg.ok {
+      background: var(--success-soft);
+      color: #15803d;
+    }
+
+    .feedback-msg.err {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-wrap">
+        <h1>🍽️ 저녁 뭐 먹지?</h1>
+        <p id="todaySubtitle">오늘 저녁 고민 끝내기</p>
+      </div>
+      <div class="header-actions">
+        <button class="pill-btn" id="openRoomSheetBtn" type="button">
+          💑 커플 방 <span class="badge" id="roomBadgeText">미연결</span>
+        </button>
+        <button class="pill-btn" id="openMenuSheetBtn" type="button">
+          메뉴 <span class="badge" id="activeMenuCount">0</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="sync-bar local-only" id="syncBar">
+      <div class="sync-status-left">
+        <span class="sync-dot" aria-hidden="true"></span>
+        <span id="syncStatusText">내 기기 저장 중 · 연동 설정으로 커플 공유 가능</span>
+      </div>
+      <button type="button" class="sync-link-btn" id="openSyncSheetBtn">연동 설정</button>
+    </div>
+
+    <!-- TAB 1: ROULETTE -->
+    <section class="tab-panel active" id="tab-roulette" aria-label="룰렛 탭">
+      <div class="filter-bar" id="filterBar">
+        <button class="chip active" data-filter="all" type="button">전체</button>
+        <button class="chip" data-filter="혼밥" type="button">혼밥</button>
+        <button class="chip" data-filter="국물" type="button">국물</button>
+        <button class="chip" data-filter="매운맛" type="button">매운맛</button>
+        <button class="chip" data-filter="배달·외식" type="button">배달·외식</button>
+      </div>
+
+      <div class="excluded-banner" id="excludedBanner">
+        <span>오늘 제외된 메뉴: <strong id="excludedListText"></strong></span>
+        <button type="button" id="clearExcludedBtn">제외 초기화</button>
+      </div>
+
+      <div class="roulette-card">
+        <div class="wheel-stage">
+          <div class="pointer" aria-hidden="true"></div>
+          <canvas id="wheelCanvas" width="600" height="600"></canvas>
+          <button class="center-spin-btn" id="centerSpinBtn" type="button">돌리기</button>
+        </div>
+
+        <div class="pool-info" id="poolInfoText">후보 메뉴 준비 중...</div>
+
+        <div class="primary-actions">
+          <button class="btn-spin" id="spinBtn" type="button">🎡 룰렛 돌리기</button>
+          <button class="btn-quick" id="quickPickBtn" type="button">⚡ 바로 뽑기</button>
+        </div>
+      </div>
+
+      <div class="result-card" id="resultCard">
+        <div class="result-label">추천 메뉴</div>
+        <div class="result-dish" id="resultDishName">-</div>
+        <div class="result-tags" id="resultDishTags"></div>
+        <div class="result-actions">
+          <button class="btn-confirm" id="confirmBtn" type="button">✅ 확정하기</button>
+          <button class="btn-reroll" id="rerollBtn" type="button">🔄 다시 뽑기</button>
+          <button class="btn-exclude-today" id="excludeTodayBtn" type="button">🚫 오늘 제외</button>
+        </div>
+        <div class="confirmed-toast" id="confirmedToast"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CALENDAR -->
+    <section class="tab-panel" id="tab-calendar" aria-label="달력 탭">
+      <div class="card-box">
+        <div class="cal-header">
+          <div class="cal-month-title" id="calMonthTitle">2026년 12월</div>
+          <div class="cal-nav-group">
+            <button class="icon-btn" id="prevMonthBtn" type="button">◀ 이전</button>
+            <button class="icon-btn" id="todayMonthBtn" type="button">오늘</button>
+            <button class="icon-btn" id="nextMonthBtn" type="button">다음 ▶</button>
+          </div>
+        </div>
+
+        <div class="cal-weekdays">
+          <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+        </div>
+
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <div class="selected-day-card">
+        <div class="selected-day-top">
+          <div class="selected-day-date" id="selectedDayLabel">날짜 선택</div>
+          <span style="font-size:0.78rem; color:var(--text-muted);">확정 기록</span>
+        </div>
+
+        <div class="meal-entry-list" id="dayMealList"></div>
+
+        <form class="manual-log-row" id="manualLogForm">
+          <input
+            type="text"
+            class="text-input"
+            id="manualMealInput"
+            placeholder="먹은 메뉴 직접 기록 (예: 제육볶음)"
+            maxlength="24"
+          />
+          <button type="submit" class="btn-primary-sm">기록 추가</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: RANKING -->
+    <section class="tab-panel" id="tab-ranking" aria-label="랭킹 탭">
+      <div class="rank-top-bar">
+        <div class="segmented" role="tablist">
+          <button class="seg-btn active" data-scope="all" type="button">전체 기간</button>
+          <button class="seg-btn" data-scope="month" type="button">이번 달</button>
+        </div>
+        <div class="rank-summary" id="rankSummaryText">총 0회 기록</div>
+      </div>
+
+      <div class="rank-list" id="rankList"></div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav" aria-label="하단 메뉴">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-tab="roulette" type="button">
+        <span class="nav-icon">🎡</span>
+        <span>룰렛</span>
+      </button>
+      <button class="nav-btn" data-tab="calendar" type="button">
+        <span class="nav-icon">📅</span>
+        <span>달력</span>
+      </button>
+      <button class="nav-btn" data-tab="ranking" type="button">
+        <span class="nav-icon">🏆</span>
+        <span>랭킹</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MENU MANAGEMENT MODAL SHEET -->
+  <div class="modal-backdrop" id="menuSheetBackdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="menuSheetTitle">
+      <div class="sheet-head">
+        <h2 id="menuSheetTitle">내 저녁 메뉴 관리</h2>
+        <button class="close-x" id="closeMenuSheetBtn" type="button" aria-label="닫기">✕</button>
+      </div>
+
+      <form class="add-menu-form" id="addMenuForm">
+        <div class="add-menu-top">
+          <input
+            type="text"
+            class="text-input"
+            id="newMenuName"
+            placeholder="새 메뉴 이름 (예: 마라샹궈)"
+            maxlength="20"
+            required
+          />
+          <button type="submit" class="btn-primary-sm">추가</button>
+        </div>
+        <div class="tag-select-row" id="newMenuTags">
+          <button type="button" class="tag-pick" data-tag="혼밥">혼밥</button>
+          <button type="button" class="tag-pick" data-tag="국물">국물</button>
+          <button type="button" class="tag-pick" data-tag="매운맛">매운맛</button>
+          <button type="button" class="tag-pick" data-tag="배달·외식">배달·외식</button>
+        </div>
+      </form>
+
+      <div class="menu-manage-list" id="menuManageList"></div>
+    </div>
+  </div>
+
+  <!-- COUPLE ROOM SHEET -->
+  <div class="modal-backdrop" id="roomSheetBackdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="roomSheetTitle">
+      <div class="sheet-head">
+        <h2 id="roomSheetTitle">💑 커플 방 연결</h2>
+        <button class="close-x" id="closeRoomSheetBtn" type="button" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-help">
+          여자친구분과 <strong>똑같은 커플 방 코드</strong>를 입력하면 메뉴 목록, 오늘 제외 목록, 달력 기록, 랭킹이 함께 연동됩니다.
+        </div>
+
+        <div class="room-code-box">
+          <input
+            type="text"
+            class="text-input"
+            id="roomCodeInput"
+            placeholder="방 코드 (예: LOVE-2026)"
+            maxlength="32"
+          />
+          <button type="button" class="btn-secondary-sm" id="randomRoomCodeBtn">랜덤 생성</button>
+        </div>
+
+        <div class="sheet-row-actions">
+          <button type="button" class="btn-primary-sm" id="saveRoomCodeBtn" style="flex:1;">방 연결 및 동기화</button>
+          <button type="button" class="btn-secondary-sm" id="copyRoomCodeBtn">코드 복사</button>
+        </div>
+
+        <div class="feedback-msg" id="roomFeedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIREBASE SYNC CONFIG SHEET -->
+  <div class="modal-backdrop" id="syncSheetBackdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="syncSheetTitle">
+      <div class="sheet-head">
+        <h2 id="syncSheetTitle">☁️ Firebase 연동 설정</h2>
+        <button class="close-x" id="closeSyncSheetBtn" type="button" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-help">
+          Firebase 콘솔에서 만든 웹 앱의 <strong>firebaseConfig</strong>(JSON 형식 또는 <code>{ apiKey: "...", ... }</code> 형태)를 붙여넣어 주세요. 여자친구 기기에도 같은 설정을 넣어야 함께 연동됩니다.
+        </div>
+
+        <textarea
+          class="code-textarea"
+          id="firebaseConfigInput"
+          placeholder='{
+  "apiKey": "...",
+  "authDomain": "...firebaseapp.com",
+  "projectId": "...",
+  "storageBucket": "...appspot.com",
+  "messagingSenderId": "...",
+  "appId": "..."
+}'
+        ></textarea>
+
+        <div class="sheet-row-actions">
+          <button type="button" class="btn-primary-sm" id="saveFirebaseConfigBtn" style="flex:1;">설정 저장 및 연동 시작</button>
+          <button type="button" class="btn-secondary-sm" id="clearFirebaseConfigBtn">연동 해제</button>
+        </div>
+
+        <div class="feedback-msg" id="syncFeedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from 'https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js';
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot
+    } from 'https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js';
+
+    const STORAGE_KEYS = {
+      MENUS: 'dinner_app_menus_v1',
+      LOGS: 'dinner_app_logs_v1',
+      EXCLUDED: 'dinner_app_excluded_v1',
+      ROOM_CODE: 'dinner_app_room_code_v1',
+      FB_CONFIG: 'dinner_app_fb_config_v1'
+    };
+
+    const DEFAULT_MENUS = [
+      { id: 'm1', name: '김치찌개', tags: ['혼밥', '국물', '매운맛'], enabled: true },
+      { id: 'm2', name: '제육볶음', tags: ['혼밥', '매운맛'], enabled: true },
+      { id: 'm3', name: '돈까스', tags: ['혼밥', '배달·외식'], enabled: true },
+      { id: 'm4', name: '마라탕', tags: ['혼밥', '국물', '매운맛', '배달·외식'], enabled: true },
+      { id: 'm5', name: '초밥', tags: ['배달·외식'], enabled: true },
+      { id: 'm6', name: '삼겹살', tags: ['배달·외식'], enabled: true },
+      { id: 'm7', name: '카레라이스', tags: ['혼밥', '국물'], enabled: true },
+      { id: 'm8', name: '치킨', tags: ['배달·외식'], enabled: true },
+      { id: 'm9', name: '파스타', tags: ['혼밥', '배달·외식'], enabled: true },
+      { id: 'm10', name: '순두부찌개', tags: ['혼밥', '국물', '매운맛'], enabled: true },
+      { id: 'm11', name: '비빔밥', tags: ['혼밥'], enabled: true },
+      { id: 'm12', name: '쌀국수', tags: ['혼밥', '국물'], enabled: true }
+    ];
+
+    const WHEEL_COLORS = [
+      '#FF6B4A', '#FFB347', '#FF8E53', '#4ECDC4',
+      '#FF9F1C', '#F25F5C', '#5C80BC', '#70C1B3',
+      '#F4A261', '#E76F51', '#48CAE4', '#9B5DE5'
+    ];
+
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateKorean(dateKey) {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+      return `${y}년 ${m}월 ${d}일 (${weekdays[dt.getDay()]})`;
+    }
+
+    function loadMenus() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.MENUS);
+        if (!raw) return [...DEFAULT_MENUS];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_MENUS];
+      } catch {
+        return [...DEFAULT_MENUS];
+      }
+    }
+
+    function saveMenusLocal(list) {
+      localStorage.setItem(STORAGE_KEYS.MENUS, JSON.stringify(list));
+    }
+
+    function loadLogs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.LOGS);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveLogsLocal(obj) {
+      localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(obj));
+    }
+
+    function loadExcludedToday() {
+      const today = getTodayKey();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.EXCLUDED);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.date === today && Array.isArray(parsed.ids)) {
+          return parsed.ids;
+        }
+        return [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveExcludedLocal(ids) {
+      localStorage.setItem(
+        STORAGE_KEYS.EXCLUDED,
+        JSON.stringify({ date: getTodayKey(), ids })
+      );
+    }
+
+    function loadRoomCode() {
+      return (localStorage.getItem(STORAGE_KEYS.ROOM_CODE) || '').trim().toUpperCase();
+    }
+
+    function saveRoomCodeLocal(code) {
+      localStorage.setItem(STORAGE_KEYS.ROOM_CODE, code);
+    }
+
+    function loadFbConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.FB_CONFIG);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveFbConfigLocal(cfg) {
+      if (cfg) {
+        localStorage.setItem(STORAGE_KEYS.FB_CONFIG, JSON.stringify(cfg));
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.FB_CONFIG);
+      }
+    }
+
+    function parseFirebaseConfigInput(inputText) {
+      const trimmed = inputText.trim();
+      if (!trimmed) throw new Error('설정을 입력해 주세요.');
+
+      // Extract object literal if user pasted `const firebaseConfig = { ... };`
+      const match = trimmed.match(/\{[\s\S]*\}/);
+      const rawObjStr = match ? match[0] : trimmed;
+
+      try {
+        return JSON.parse(rawObjStr);
+      } catch {
+        // Convert unquoted JS keys like `apiKey: "..."` into valid JSON
+        const jsonLike = rawObjStr
+          .replace(/\/\/[^\n]*/g, '')
+          .replace(/,\s*([}\]])/g, '$1')
+          .replace(/([a-zA-Z0-9_]+)\s*:/g, '"$1":')
+          .replace(/'/g, '"');
+        return JSON.parse(jsonLike);
+      }
+    }
+
+    // App State
+    let menus = loadMenus();
+    let logs = loadLogs();
+    let excludedTodayIds = loadExcludedToday();
+    let roomCode = loadRoomCode();
+    let fbConfig = loadFbConfig();
+
+    let activeFilter = 'all';
+    let currentPickedMenu = null;
+    let isSpinning = false;
+    let wheelAngle = 0;
+
+    let dbInstance = null;
+    let unsubscribeRoom = null;
+    let isApplyingRemote = false;
+
+    const nowInit = new Date();
+    let calYear = nowInit.getFullYear();
+    let calMonth = nowInit.getMonth();
+    let selectedDateKey = getTodayKey();
+    let rankScope = 'all';
+
+    // DOM References
+    const wheelCanvas = document.getElementById('wheelCanvas');
+    const ctx = wheelCanvas.getContext('2d');
+    const spinBtn = document.getElementById('spinBtn');
+    const centerSpinBtn = document.getElementById('centerSpinBtn');
+    const quickPickBtn = document.getElementById('quickPickBtn');
+    const poolInfoText = document.getElementById('poolInfoText');
+    const filterBar = document.getElementById('filterBar');
+    const excludedBanner = document.getElementById('excludedBanner');
+    const excludedListText = document.getElementById('excludedListText');
+    const clearExcludedBtn = document.getElementById('clearExcludedBtn');
+
+    const resultCard = document.getElementById('resultCard');
+    const resultDishName = document.getElementById('resultDishName');
+    const resultDishTags = document.getElementById('resultDishTags');
+    const confirmBtn = document.getElementById('confirmBtn');
+    const rerollBtn = document.getElementById('rerollBtn');
+    const excludeTodayBtn = document.getElementById('excludeTodayBtn');
+    const confirmedToast = document.getElementById('confirmedToast');
+
+    const activeMenuCountEl = document.getElementById('activeMenuCount');
+    const roomBadgeTextEl = document.getElementById('roomBadgeText');
+    const todaySubtitleEl = document.getElementById('todaySubtitle');
+    const syncBarEl = document.getElementById('syncBar');
+    const syncStatusTextEl = document.getElementById('syncStatusText');
+
+    function setFeedback(el, msg, type = 'ok') {
+      el.textContent = msg;
+      el.className = `feedback-msg show ${type}`;
+    }
+
+    function clearFeedback(el) {
+      el.textContent = '';
+      el.className = 'feedback-msg';
+    }
+
+    function updateSyncUI(customMessage = '') {
+      roomBadgeTextEl.textContent = roomCode ? roomCode : '미연결';
+      const hasConfig = !!(fbConfig && fbConfig.apiKey && fbConfig.projectId);
+
+      if (hasConfig && roomCode) {
+        syncBarEl.className = 'sync-bar connected';
+        syncStatusTextEl.textContent = customMessage || `방 '${roomCode}' 실시간 공유 중`;
+      } else if (hasConfig && !roomCode) {
+        syncBarEl.className = 'sync-bar local-only';
+        syncStatusTextEl.textContent = customMessage || 'Firebase 준비됨 · 커플 방 코드를 연결해 주세요';
+      } else {
+        syncBarEl.className = 'sync-bar local-only';
+        syncStatusTextEl.textContent = customMessage || '내 기기 저장 중 · 연동 설정으로 커플 공유 가능';
+      }
+    }
+
+    async function pushStateToCloud() {
+      if (isApplyingRemote) return;
+      if (!dbInstance || !roomCode) return;
+
+      try {
+        const roomRef = doc(dbInstance, 'coupleDinnerRooms', roomCode);
+        await setDoc(
+          roomRef,
+          {
+            menus,
+            logs,
+            excludedToday: {
+              date: getTodayKey(),
+              ids: excludedTodayIds
+            },
+            updatedAt: new Date().toISOString()
+          },
+          { merge: true }
+        );
+      } catch (err) {
+        console.error('Cloud sync error:', err);
+        updateSyncUI('동기화 오류 · 네트워크 또는 규칙을 확인해 주세요');
+      }
+    }
+
+    function persistAllState(syncCloud = true) {
+      saveMenusLocal(menus);
+      saveLogsLocal(logs);
+      saveExcludedLocal(excludedTodayIds);
+      updateHeaderStats();
+      updateExcludedBanner();
+      drawWheel();
+      renderCalendar();
+      renderRanking();
+      if (syncCloud) {
+        pushStateToCloud();
+      }
+    }
+
+    async function setupFirebaseSync() {
+      if (unsubscribeRoom) {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
+      }
+      dbInstance = null;
+
+      if (!fbConfig || !fbConfig.apiKey || !fbConfig.projectId) {
+        updateSyncUI();
+        return;
+      }
+
+      try {
+        for (const existing of getApps()) {
+          await deleteApp(existing);
+        }
+        const app = initializeApp(fbConfig);
+        dbInstance = getFirestore(app);
+
+        if (!roomCode) {
+          updateSyncUI();
+          return;
+        }
+
+        const roomRef = doc(dbInstance, 'coupleDinnerRooms', roomCode);
+        const snap = await getDoc(roomRef);
+
+        if (snap.exists()) {
+          const data = snap.data();
+          isApplyingRemote = true;
+          if (Array.isArray(data.menus) && data.menus.length) {
+            menus = data.menus;
+            saveMenusLocal(menus);
+          }
+          if (data.logs && typeof data.logs === 'object') {
+            logs = data.logs;
+            saveLogsLocal(logs);
+          }
+          if (data.excludedToday && data.excludedToday.date === getTodayKey() && Array.isArray(data.excludedToday.ids)) {
+            excludedTodayIds = data.excludedToday.ids;
+            saveExcludedLocal(excludedTodayIds);
+          } else {
+            excludedTodayIds = [];
+            saveExcludedLocal([]);
+          }
+          isApplyingRemote = false;
+          persistAllState(false);
+        } else {
+          // Initialize room document with current device data
+          await pushStateToCloud();
+        }
+
+        unsubscribeRoom = onSnapshot(roomRef, (docSnap) => {
+          if (!docSnap.exists() || docSnap.metadata.hasPendingWrites) return;
+          const data = docSnap.data();
+          isApplyingRemote = true;
+
+          if (Array.isArray(data.menus) && data.menus.length) {
+            menus = data.menus;
+            saveMenusLocal(menus);
+          }
+          if (data.logs && typeof data.logs === 'object') {
+            logs = data.logs;
+            saveLogsLocal(logs);
+          }
+          if (data.excludedToday && data.excludedToday.date === getTodayKey() && Array.isArray(data.excludedToday.ids)) {
+            excludedTodayIds = data.excludedToday.ids;
+            saveExcludedLocal(excludedTodayIds);
+          }
+
+          isApplyingRemote = false;
+          updateHeaderStats();
+          updateExcludedBanner();
+          drawWheel();
+          renderCalendar();
+          renderRanking();
+          updateSyncUI(`방 '${roomCode}' 실시간 동기화됨`);
+        });
+
+        updateSyncUI(`방 '${roomCode}' 실시간 공유 중`);
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        updateSyncUI('Firebase 연결 실패 · 설정 값을 확인해 주세요');
+      }
+    }
+
+    function getCandidateMenus() {
+      return menus.filter((m) => {
+        if (!m.enabled) return false;
+        if (excludedTodayIds.includes(m.id)) return false;
+        if (activeFilter !== 'all' && !m.tags.includes(activeFilter)) return false;
+        return true;
+      });
+    }
+
+    function updateHeaderStats() {
+      const enabledCount = menus.filter((m) => m.enabled).length;
+      activeMenuCountEl.textContent = `${enabledCount}개`;
+      roomBadgeTextEl.textContent = roomCode ? roomCode : '미연결';
+      todaySubtitleEl.textContent = `${formatDateKorean(getTodayKey())} · 저녁 고민 끝내기`;
+    }
+
+    function updateExcludedBanner() {
+      const excludedMenus = menus.filter((m) => excludedTodayIds.includes(m.id));
+      if (excludedMenus.length === 0) {
+        excludedBanner.classList.remove('show');
+        return;
+      }
+      excludedBanner.classList.add('show');
+      excludedListText.textContent = excludedMenus.map((m) => m.name).join(', ');
+    }
+
+    function drawWheel(angle = wheelAngle) {
+      const candidates = getCandidateMenus();
+      const size = wheelCanvas.width;
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = size / 2 - 6;
+
+      ctx.clearRect(0, 0, size, size);
+
+      if (candidates.length === 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#f3e7de';
+        ctx.fill();
+
+        ctx.fillStyle = '#6b5e56';
+        ctx.font = '700 26px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('조건에 맞는 메뉴가 없어요', cx, cy - 36);
+        ctx.font = '500 20px -apple-system, sans-serif';
+        ctx.fillText('필터나 오늘 제외를 확인해 주세요', cx, cy + 38);
+
+        poolInfoText.textContent = '후보 메뉴 0개 · 필터를 바꾸거나 제외를 풀어보세요';
+        spinBtn.disabled = true;
+        centerSpinBtn.disabled = true;
+        quickPickBtn.disabled = true;
+        return;
+      }
+
+      spinBtn.disabled = isSpinning;
+      centerSpinBtn.disabled = isSpinning;
+      quickPickBtn.disabled = isSpinning;
+
+      const filterLabel = activeFilter === 'all' ? '전체' : activeFilter;
+      poolInfoText.textContent = `현재 후보 ${candidates.length}개 (${filterLabel} · 오늘 제외 ${excludedTodayIds.length}개)`;
+
+      const arc = (Math.PI * 2) / candidates.length;
+
+      candidates.forEach((item, idx) => {
+        const startAngle = angle + idx * arc;
+        const endAngle = startAngle + arc;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[idx % WHEEL_COLORS.length];
+        ctx.fill();
+
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(startAngle + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffffff';
+        const fontSize = candidates.length > 10 ? 20 : 24;
+        ctx.font = `800 ${fontSize}px -apple-system, "Apple SD Gothic Neo", sans-serif`;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+        ctx.shadowBlur = 4;
+
+        const maxLen = candidates.length > 8 ? 6 : 8;
+        const label = item.name.length > maxLen ? item.name.slice(0, maxLen) + '…' : item.name;
+        ctx.fillText(label, radius - 22, 0);
+        ctx.restore();
+      });
+    }
+
+    function getWinnerAtAngle(angle, candidates) {
+      const pointerAngle = -Math.PI / 2;
+      const arc = (Math.PI * 2) / candidates.length;
+      const normalized = (((pointerAngle - angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const index = Math.floor(normalized / arc) % candidates.length;
+      return candidates[index];
+    }
+
+    function showResult(menuItem, modeText = '추천 메뉴') {
+      currentPickedMenu = menuItem;
+      resultCard.querySelector('.result-label').textContent = modeText;
+      resultDishName.textContent = menuItem.name;
+      resultDishTags.textContent = menuItem.tags.length
+        ? menuItem.tags.map((t) => `#${t}`).join('  ')
+        : '#자유메뉴';
+      confirmedToast.classList.remove('show');
+      confirmedToast.textContent = '';
+      resultCard.classList.add('show');
+    }
+
+    function spinRoulette() {
+      const candidates = getCandidateMenus();
+      if (!candidates.length || isSpinning) return;
+
+      isSpinning = true;
+      spinBtn.disabled = true;
+      centerSpinBtn.disabled = true;
+      quickPickBtn.disabled = true;
+
+      const startAngle = wheelAngle;
+      const extraSpins = (5 + Math.floor(Math.random() * 3)) * Math.PI * 2;
+      const randomOffset = Math.random() * Math.PI * 2;
+      const targetAngle = startAngle + extraSpins + randomOffset;
+      const duration = 2200;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        wheelAngle = startAngle + (targetAngle - startAngle) * eased;
+        drawWheel(wheelAngle);
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          wheelAngle = targetAngle % (Math.PI * 2);
+          drawWheel(wheelAngle);
+          isSpinning = false;
+          spinBtn.disabled = false;
+          centerSpinBtn.disabled = false;
+          quickPickBtn.disabled = false;
+
+          const winner = getWinnerAtAngle(wheelAngle, candidates);
+          showResult(winner, '룰렛 당첨');
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    function quickPick() {
+      const candidates = getCandidateMenus();
+      if (!candidates.length || isSpinning) return;
+
+      const idx = Math.floor(Math.random() * candidates.length);
+      const chosen = candidates[idx];
+
+      const arc = (Math.PI * 2) / candidates.length;
+      const sliceCenter = idx * arc + arc / 2;
+      const desiredMod = (((-Math.PI / 2 - sliceCenter) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const currentMod = ((wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      let diff = desiredMod - currentMod;
+      if (diff < 0) diff += Math.PI * 2;
+      wheelAngle = (wheelAngle + diff + Math.PI * 4) % (Math.PI * 2);
+      drawWheel(wheelAngle);
+
+      showResult(chosen, '빠른 랜덤 뽑기');
+    }
+
+    function addMealLog(dateKey, dishName) {
+      const trimmed = dishName.trim();
+      if (!trimmed) return;
+      if (!logs[dateKey]) logs[dateKey] = [];
+      logs[dateKey].push({
+        id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: trimmed,
+        at: new Date().toISOString()
+      });
+      persistAllState(true);
+    }
+
+    function deleteMealLog(dateKey, logId) {
+      if (!logs[dateKey]) return;
+      logs[dateKey] = logs[dateKey].filter((item) => item.id !== logId);
+      if (logs[dateKey].length === 0) {
+        delete logs[dateKey];
+      }
+      persistAllState(true);
+    }
+
+    function editMealLog(dateKey, logId) {
+      const list = logs[dateKey];
+      if (!list) return;
+      const target = list.find((item) => item.id === logId);
+      if (!target) return;
+      const updated = prompt('메뉴 이름을 수정해 주세요', target.name);
+      if (updated === null) return;
+      const trimmed = updated.trim();
+      if (!trimmed) return;
+      target.name = trimmed;
+      persistAllState(true);
+    }
+
+    // Roulette & Result Actions
+    spinBtn.addEventListener('click', spinRoulette);
+    centerSpinBtn.addEventListener('click', spinRoulette);
+    quickPickBtn.addEventListener('click', quickPick);
+
+    filterBar.addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip');
+      if (!chip || isSpinning) return;
+      activeFilter = chip.dataset.filter;
+      filterBar.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === chip));
+      drawWheel();
+    });
+
+    confirmBtn.addEventListener('click', () => {
+      if (!currentPickedMenu) return;
+      const todayKey = getTodayKey();
+      addMealLog(todayKey, currentPickedMenu.name);
+      confirmedToast.textContent = `🎉 '${currentPickedMenu.name}'이(가) 오늘(${todayKey}) 저녁으로 확정되어 달력과 랭킹에 기록되었습니다!`;
+      confirmedToast.classList.add('show');
+    });
+
+    rerollBtn.addEventListener('click', () => {
+      if (isSpinning) return;
+      spinRoulette();
+    });
+
+    excludeTodayBtn.addEventListener('click', () => {
+      if (!currentPickedMenu || isSpinning) return;
+      if (!excludedTodayIds.includes(currentPickedMenu.id)) {
+        excludedTodayIds.push(currentPickedMenu.id);
+      }
+      persistAllState(true);
+
+      const nextCandidates = getCandidateMenus();
+      if (nextCandidates.length > 0) {
+        const nextPick = nextCandidates[Math.floor(Math.random() * nextCandidates.length)];
+        showResult(nextPick, `'${currentPickedMenu.name}' 오늘 제외 후 추천`);
+      } else {
+        resultCard.classList.remove('show');
+        currentPickedMenu = null;
+      }
+    });
+
+    clearExcludedBtn.addEventListener('click', () => {
+      excludedTodayIds = [];
+      persistAllState(true);
+    });
+
+    // Bottom Tab Navigation
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    navButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetTab = btn.dataset.tab;
+        navButtons.forEach((b) => b.classList.toggle('active', b === btn));
+        tabPanels.forEach((p) => p.classList.toggle('active', p.id === `tab-${targetTab}`));
+
+        if (targetTab === 'roulette') {
+          drawWheel();
+        } else if (targetTab === 'calendar') {
+          renderCalendar();
+        } else if (targetTab === 'ranking') {
+          renderRanking();
+        }
+      });
+    });
+
+    // Calendar Rendering
+    const calMonthTitle = document.getElementById('calMonthTitle');
+    const calGrid = document.getElementById('calGrid');
+    const selectedDayLabel = document.getElementById('selectedDayLabel');
+    const dayMealList = document.getElementById('dayMealList');
+    const manualLogForm = document.getElementById('manualLogForm');
+    const manualMealInput = document.getElementById('manualMealInput');
+
+    function renderCalendar() {
+      calMonthTitle.textContent = `${calYear}년 ${calMonth + 1}월`;
+      calGrid.innerHTML = '';
+
+      const firstDayOfMonth = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayKey = getTodayKey();
+
+      for (let i = 0; i < firstDayOfMonth; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'cal-day empty';
+        calGrid.appendChild(blank);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const mm = String(calMonth + 1).padStart(2, '0');
+        const dd = String(day).padStart(2, '0');
+        const dateKey = `${calYear}-${mm}-${dd}`;
+        const dayEntries = logs[dateKey] || [];
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'cal-day';
+        if (dateKey === todayKey) cell.classList.add('today');
+        if (dateKey === selectedDateKey) cell.classList.add('selected');
+        if (dayEntries.length > 0) cell.classList.add('has-meal');
+
+        const numSpan = document.createElement('span');
+        numSpan.className = 'cal-day-num';
+        numSpan.textContent = day;
+        cell.appendChild(numSpan);
+
+        if (dayEntries.length > 0) {
+          const preview = document.createElement('span');
+          preview.className = 'cal-meal-preview';
+          preview.textContent = dayEntries.length > 1
+            ? `${dayEntries[0].name} +${dayEntries.length - 1}`
+            : dayEntries[0].name;
+          cell.appendChild(preview);
+        } else {
+          const spacer = document.createElement('span');
+          spacer.style.height = '12px';
+          cell.appendChild(spacer);
+        }
+
+        cell.addEventListener('click', () => {
+          selectedDateKey = dateKey;
+          renderCalendar();
+        });
+
+        calGrid.appendChild(cell);
+      }
+
+      renderSelectedDayDetail();
+    }
+
+    function renderSelectedDayDetail() {
+      selectedDayLabel.textContent = formatDateKorean(selectedDateKey);
+      const entries = logs[selectedDateKey] || [];
+      dayMealList.innerHTML = '';
+
+      if (entries.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'font-size:0.84rem; color:var(--text-muted); padding:8px 2px;';
+        empty.textContent = '이 날에 확정된 저녁 메뉴 기록이 없습니다.';
+        dayMealList.appendChild(empty);
+        return;
+      }
+
+      entries.forEach((entry) => {
+        const row = document.createElement('div');
+        row.className = 'meal-entry-item';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'meal-entry-name';
+        nameEl.textContent = `🍽️ ${entry.name}`;
+
+        const actionsEl = document.createElement('div');
+        actionsEl.className = 'meal-entry-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'mini-btn';
+        editBtn.textContent = '수정';
+        editBtn.addEventListener('click', () => editMealLog(selectedDateKey, entry.id));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'mini-btn del';
+        delBtn.textContent = '삭제';
+        delBtn.addEventListener('click', () => deleteMealLog(selectedDateKey, entry.id));
+
+        actionsEl.append(editBtn, delBtn);
+        row.append(nameEl, actionsEl);
+        dayMealList.appendChild(row);
+      });
+    }
+
+    document.getElementById('prevMonthBtn').addEventListener('click', () => {
+      calMonth -= 1;
+      if (calMonth < 0) {
+        calMonth = 11;
+        calYear -= 1;
+      }
+      renderCalendar();
+    });
+
+    document.getElementById('nextMonthBtn').addEventListener('click', () => {
+      calMonth += 1;
+      if (calMonth > 11) {
+        calMonth = 0;
+        calYear += 1;
+      }
+      renderCalendar();
+    });
+
+    document.getElementById('todayMonthBtn').addEventListener('click', () => {
+      const now = new Date();
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+      selectedDateKey = getTodayKey();
+      renderCalendar();
+    });
+
+    manualLogForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!manualMealInput.value.trim()) return;
+      addMealLog(selectedDateKey, manualMealInput.value);
+      manualMealInput.value = '';
+    });
+
+    // Ranking Rendering
+    const rankListEl = document.getElementById('rankList');
+    const rankSummaryText = document.getElementById('rankSummaryText');
+    const segButtons = document.querySelectorAll('.seg-btn');
+
+    segButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        rankScope = btn.dataset.scope;
+        segButtons.forEach((b) => b.classList.toggle('active', b === btn));
+        renderRanking();
+      });
+    });
+
+    function renderRanking() {
+      const now = new Date();
+      const currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const counts = new Map();
+      let totalCount = 0;
+
+      Object.entries(logs).forEach(([dateKey, entries]) => {
+        if (rankScope === 'month' && !dateKey.startsWith(currentYM)) return;
+        if (!Array.isArray(entries)) return;
+        entries.forEach((item) => {
+          const name = (item.name || '').trim();
+          if (!name) return;
+          counts.set(name, (counts.get(name) || 0) + 1);
+          totalCount += 1;
+        });
+      });
+
+      const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+      rankSummaryText.textContent = `총 ${totalCount}회 기록 · ${sorted.length}개 메뉴`;
+      rankListEl.innerHTML = '';
+
+      if (sorted.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'card-box empty-state';
+        empty.innerHTML = '아직 확정된 저녁 메뉴 기록이 없어요.<br>룰렛에서 메뉴를 <strong>확정하기</strong> 하거나 달력에서 기록해 보세요!';
+        rankListEl.appendChild(empty);
+        return;
+      }
+
+      const maxVal = sorted[0][1];
+
+      sorted.forEach(([name, count], idx) => {
+        const itemEl = document.createElement('div');
+        itemEl.className = 'rank-item';
+
+        const headEl = document.createElement('div');
+        headEl.className = 'rank-item-head';
+
+        const leftEl = document.createElement('div');
+        leftEl.className = 'rank-left';
+
+        const medalEl = document.createElement('div');
+        medalEl.className = 'rank-medal';
+        if (idx === 0) {
+          medalEl.classList.add('r1');
+          medalEl.textContent = '🥇';
+        } else if (idx === 1) {
+          medalEl.classList.add('r2');
+          medalEl.textContent = '🥈';
+        } else if (idx === 2) {
+          medalEl.classList.add('r3');
+          medalEl.textContent = '🥉';
+        } else {
+          medalEl.textContent = String(idx + 1);
+        }
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'rank-name';
+        nameEl.textContent = name;
+
+        leftEl.append(medalEl, nameEl);
+
+        const countEl = document.createElement('div');
+        countEl.className = 'rank-count';
+        countEl.textContent = `${count}번`;
+
+        headEl.append(leftEl, countEl);
+
+        const barBg = document.createElement('div');
+        barBg.className = 'rank-bar-bg';
+
+        const barFill = document.createElement('div');
+        barFill.className = 'rank-bar-fill';
+        barFill.style.width = `${Math.max(8, Math.round((count / maxVal) * 100))}%`;
+
+        barBg.appendChild(barFill);
+        itemEl.append(headEl, barBg);
+        rankListEl.appendChild(itemEl);
+      });
+    }
+
+    // Menu Management Sheet
+    const menuSheetBackdrop = document.getElementById('menuSheetBackdrop');
+    const openMenuSheetBtn = document.getElementById('openMenuSheetBtn');
+    const closeMenuSheetBtn = document.getElementById('closeMenuSheetBtn');
+    const addMenuForm = document.getElementById('addMenuForm');
+    const newMenuNameInput = document.getElementById('newMenuName');
+    const newMenuTagsContainer = document.getElementById('newMenuTags');
+    const menuManageList = document.getElementById('menuManageList');
+    let selectedNewTags = new Set();
+
+    function openMenuSheet() {
+      renderMenuManageList();
+      menuSheetBackdrop.classList.add('show');
+      menuSheetBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeMenuSheet() {
+      menuSheetBackdrop.classList.remove('show');
+      menuSheetBackdrop.setAttribute('aria-hidden', 'true');
+      persistAllState(true);
+    }
+
+    function renderMenuManageList() {
+      menuManageList.innerHTML = '';
+      menus.forEach((m) => {
+        const row = document.createElement('div');
+        row.className = 'menu-row' + (m.enabled ? '' : ' disabled');
+
+        const main = document.createElement('div');
+        main.className = 'menu-row-main';
+
+        const title = document.createElement('div');
+        title.className = 'menu-row-title';
+        title.textContent = m.name;
+
+        const sub = document.createElement('div');
+        sub.className = 'menu-row-sub';
+        const isExcl = excludedTodayIds.includes(m.id);
+        const tagText = m.tags.length ? m.tags.join(' · ') : '태그 없음';
+        sub.textContent = isExcl ? `${tagText} · 오늘 제외됨` : tagText;
+
+        main.append(title, sub);
+
+        const btns = document.createElement('div');
+        btns.className = 'menu-row-btns';
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'toggle-pill' + (m.enabled ? '' : ' off');
+        toggleBtn.textContent = m.enabled ? '사용중' : '꺼짐';
+        toggleBtn.addEventListener('click', () => {
+          m.enabled = !m.enabled;
+          saveMenusLocal(menus);
+          renderMenuManageList();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'mini-btn del';
+        delBtn.textContent = '삭제';
+        delBtn.addEventListener('click', () => {
+          menus = menus.filter((item) => item.id !== m.id);
+          excludedTodayIds = excludedTodayIds.filter((id) => id !== m.id);
+          saveMenusLocal(menus);
+          saveExcludedLocal(excludedTodayIds);
+          renderMenuManageList();
+        });
+
+        btns.append(toggleBtn, delBtn);
+        row.append(main, btns);
+        menuManageList.appendChild(row);
+      });
+    }
+
+    openMenuSheetBtn.addEventListener('click', openMenuSheet);
+    closeMenuSheetBtn.addEventListener('click', closeMenuSheet);
+    menuSheetBackdrop.addEventListener('click', (e) => {
+      if (e.target === menuSheetBackdrop) closeMenuSheet();
+    });
+
+    newMenuTagsContainer.addEventListener('click', (e) => {
+      const pick = e.target.closest('.tag-pick');
+      if (!pick) return;
+      const tag = pick.dataset.tag;
+      if (selectedNewTags.has(tag)) {
+        selectedNewTags.delete(tag);
+        pick.classList.remove('picked');
+      } else {
+        selectedNewTags.add(tag);
+        pick.classList.add('picked');
+      }
+    });
+
+    addMenuForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = newMenuNameInput.value.trim();
+      if (!name) return;
+
+      menus.unshift({
+        id: 'm_' + Date.now(),
+        name,
+        tags: Array.from(selectedNewTags),
+        enabled: true
+      });
+      saveMenusLocal(menus);
+
+      newMenuNameInput.value = '';
+      selectedNewTags.clear();
+      newMenuTagsContainer.querySelectorAll('.tag-pick').forEach((p) => p.classList.remove('picked'));
+      renderMenuManageList();
+    });
+
+    // Couple Room Sheet
+    const roomSheetBackdrop = document.getElementById('roomSheetBackdrop');
+    const openRoomSheetBtn = document.getElementById('openRoomSheetBtn');
+    const closeRoomSheetBtn = document.getElementById('closeRoomSheetBtn');
+    const roomCodeInput = document.getElementById('roomCodeInput');
+    const randomRoomCodeBtn = document.getElementById('randomRoomCodeBtn');
+    const saveRoomCodeBtn = document.getElementById('saveRoomCodeBtn');
+    const copyRoomCodeBtn = document.getElementById('copyRoomCodeBtn');
+    const roomFeedback = document.getElementById('roomFeedback');
+
+    function openRoomSheet() {
+      roomCodeInput.value = roomCode;
+      clearFeedback(roomFeedback);
+      roomSheetBackdrop.classList.add('show');
+      roomSheetBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeRoomSheet() {
+      roomSheetBackdrop.classList.remove('show');
+      roomSheetBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    openRoomSheetBtn.addEventListener('click', openRoomSheet);
+    closeRoomSheetBtn.addEventListener('click', closeRoomSheet);
+    roomSheetBackdrop.addEventListener('click', (e) => {
+      if (e.target === roomSheetBackdrop) closeRoomSheet();
+    });
+
+    randomRoomCodeBtn.addEventListener('click', () => {
+      const num = Math.floor(1000 + Math.random() * 9000);
+      roomCodeInput.value = `COUPLE-${num}`;
+    });
+
+    copyRoomCodeBtn.addEventListener('click', async () => {
+      const code = roomCodeInput.value.trim().toUpperCase();
+      if (!code) {
+        setFeedback(roomFeedback, '복사할 방 코드를 먼저 입력해 주세요.', 'err');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(code);
+        setFeedback(roomFeedback, `'${code}' 코드가 복사되었습니다. 여자친구에게 보내주세요!`, 'ok');
+      } catch {
+        setFeedback(roomFeedback, `방 코드: ${code}`, 'ok');
+      }
+    });
+
+    saveRoomCodeBtn.addEventListener('click', async () => {
+      const cleaned = roomCodeInput.value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      if (!cleaned) {
+        setFeedback(roomFeedback, '영문·숫자·하이픈(-)으로 방 코드를 입력해 주세요.', 'err');
+        return;
+      }
+      roomCode = cleaned;
+      roomCodeInput.value = cleaned;
+      saveRoomCodeLocal(cleaned);
+      updateHeaderStats();
+
+      if (!fbConfig || !fbConfig.apiKey) {
+        updateSyncUI();
+        setFeedback(roomFeedback, `방 코드 '${cleaned}'가 저장되었습니다. 연동 설정에서 Firebase를 연결하면 공유가 시작됩니다.`, 'ok');
+        return;
+      }
+
+      setFeedback(roomFeedback, '방 데이터를 불러오고 동기화하는 중...', 'ok');
+      await setupFirebaseSync();
+      setFeedback(roomFeedback, `'${cleaned}' 방에 연결되었습니다!`, 'ok');
+    });
+
+    // Firebase Config Sheet
+    const syncSheetBackdrop = document.getElementById('syncSheetBackdrop');
+    const openSyncSheetBtn = document.getElementById('openSyncSheetBtn');
+    const closeSyncSheetBtn = document.getElementById('closeSyncSheetBtn');
+    const firebaseConfigInput = document.getElementById('firebaseConfigInput');
+    const saveFirebaseConfigBtn = document.getElementById('saveFirebaseConfigBtn');
+    const clearFirebaseConfigBtn = document.getElementById('clearFirebaseConfigBtn');
+    const syncFeedback = document.getElementById('syncFeedback');
+
+    function openSyncSheet() {
+      firebaseConfigInput.value = fbConfig ? JSON.stringify(fbConfig, null, 2) : '';
+      clearFeedback(syncFeedback);
+      syncSheetBackdrop.classList.add('show');
+      syncSheetBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeSyncSheet() {
+      syncSheetBackdrop.classList.remove('show');
+      syncSheetBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    openSyncSheetBtn.addEventListener('click', openSyncSheet);
+    closeSyncSheetBtn.addEventListener('click', closeSyncSheet);
+    syncSheetBackdrop.addEventListener('click', (e) => {
+      if (e.target === syncSheetBackdrop) closeSyncSheet();
+    });
+
+    saveFirebaseConfigBtn.addEventListener('click', async () => {
+      try {
+        const parsed = parseFirebaseConfigInput(firebaseConfigInput.value);
+        if (!parsed.apiKey || !parsed.projectId) {
+          throw new Error('apiKey와 projectId가 포함된 설정을 입력해 주세요.');
+        }
+        fbConfig = parsed;
+        saveFbConfigLocal(fbConfig);
+        setFeedback(syncFeedback, '설정을 저장하고 연결하는 중...', 'ok');
+        await setupFirebaseSync();
+        setFeedback(syncFeedback, 'Firebase 연동 설정이 저장되었습니다!', 'ok');
+      } catch (err) {
+        setFeedback(syncFeedback, err.message || '설정 형식을 확인해 주세요.', 'err');
+      }
+    });
+
+    clearFirebaseConfigBtn.addEventListener('click', async () => {
+      fbConfig = null;
+      firebaseConfigInput.value = '';
+      saveFbConfigLocal(null);
+      await setupFirebaseSync();
+      setFeedback(syncFeedback, 'Firebase 연동이 해제되고 내 기기 저장 모드로 돌아갔습니다.', 'ok');
+    });
+
+    // Initial Boot
+    updateHeaderStats();
+    updateExcludedBanner();
+    drawWheel();
+    renderCalendar();
+    renderRanking();
+    setupFirebaseSync();
+  </script>
+</body>
+</html>
